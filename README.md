@@ -1,7 +1,8 @@
 <img width="707" height="690" alt="image" src="https://github.com/user-attachments/assets/602bec0d-63d9-428c-a037-c26d36d31022" />
 # DirectStorage & GPU Streaming Booster v3.0 (Windows 11)
 
-A lightweight, user-friendly GUI utility built for gamers to verify Windows 11 **BypassIO / DirectStorage** readiness, upgrade game DirectStorage libraries (`dstorage.dll` & `dstoragecore.dll`), and enable **NVMe Turbo Streaming** in heavy Unreal Engine 5 titles (such as *ARK: Survival Ascended*, *Dune: Awakening*, etc.).
+A lightweight, user-friendly GUI utility built for gamers to verify Windows 11 **BypassIO / 
+DirectStorage** readiness, upgrade game DirectStorage libraries (`dstorage.dll` & `dstoragecore.dll`), and enable **NVMe Turbo Streaming** in heavy Unreal Engine 5 titles (such as *ARK: Survival Ascended*, *Dune: Awakening*, etc.).
 
 ## Features
 1. **System & BypassIO Check:** Verifies if your primary NVMe SSD supports Windows 11 BypassIO direct-to-VRAM transfers and detects your GPU.
