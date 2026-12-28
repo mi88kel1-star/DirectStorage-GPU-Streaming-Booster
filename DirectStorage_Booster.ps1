@@ -2,7 +2,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "DirectStorage & GPU Streaming Booster v3.0 (GitHub Edition)"
+$form.Text = "DirectStorage & GPU Streaming Booster v3.0"
 $form.Size = New-Object System.Drawing.Size(580, 560)
 $form.StartPosition = "CenterScreen"
 $form.BackColor = [System.Drawing.Color]::FromArgb(24, 24, 30)
@@ -37,48 +37,48 @@ function Select-GameFolder($desc) {
 }
 
 $btn1 = New-Object System.Windows.Forms.Button
-$btn1.Text = "1. Verifica Sistemul (BypassIO + GPU)"
+$btn1.Text = "1. Check System (BypassIO + GPU)"
 $btn1.Location = New-Object System.Drawing.Point(20, 55)
 $btn1.Size = New-Object System.Drawing.Size(250, 45)
 $btn1.BackColor = [System.Drawing.Color]::FromArgb(45, 45, 58)
 $btn1.FlatStyle = "Flat"
 $btn1.Add_Click({
     $outputBox.Clear()
-    Log-Msg "=== VERIFICARE SISTEM DIRECTSTORAGE ==="
+    Log-Msg "=== DIRECTSTORAGE SYSTEM CHECK ==="
     $sysDrive = $env:SystemDrive
     $bypass = fsutil bypassIo state $sysDrive 2>&1
     if ($bypass -match "currently supported") {
-        Log-Msg "[OK] BypassIO este ACTIV pe $sysDrive (NVMe -> VRAM direct)"
+        Log-Msg "[OK] BypassIO is ENABLED on $sysDrive (Direct NVMe -> VRAM)"
     } else {
-        Log-Msg "[ATENTIE] BypassIO nu este activ pe $sysDrive."
+        Log-Msg "[WARNING] BypassIO is NOT active on $sysDrive."
     }
     $gpu = (Get-CimInstance Win32_VideoController).Name -join ", "
-    Log-Msg "[GPU] Placa video: $gpu"
+    Log-Msg "[GPU] Detected Graphics Card: $gpu"
 })
 $form.Controls.Add($btn1)
 
 $btn2 = New-Object System.Windows.Forms.Button
-$btn2.Text = "2. Scaneaza Jocurile Instalate"
+$btn2.Text = "2. Scan Installed Games"
 $btn2.Location = New-Object System.Drawing.Point(290, 55)
 $btn2.Size = New-Object System.Drawing.Size(250, 45)
 $btn2.BackColor = [System.Drawing.Color]::FromArgb(45, 45, 58)
 $btn2.FlatStyle = "Flat"
 $btn2.Add_Click({
     $outputBox.Clear()
-    Log-Msg "=== SCANARE JOCURI DIRECTSTORAGE ==="
+    Log-Msg "=== SCANNING DRIVES FOR DIRECTSTORAGE GAMES ==="
     Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Used -gt 0 } | ForEach-Object {
-        Log-Msg "Scanez $($_.Root)..."
+        Log-Msg "Scanning $($_.Root)..."
         Get-ChildItem -Path $_.Root -Filter "dstorage.dll" -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
             $hasCore = Test-Path (Join-Path $_.DirectoryName "dstoragecore.dll")
             Log-Msg " -> $($_.DirectoryName) | v$($_.VersionInfo.ProductVersion) | GPU Decomp: $hasCore"
         }
     }
-    Log-Msg "Scanare completa!"
+    Log-Msg "Scan complete!"
 })
 $form.Controls.Add($btn2)
 
 $btn3 = New-Object System.Windows.Forms.Button
-$btn3.Text = "3. Turbo Streaming UE5 (Joc + AppData Auto)"
+$btn3.Text = "3. UE5 Turbo Streaming (Game + AppData Auto)"
 $btn3.Location = New-Object System.Drawing.Point(20, 110)
 $btn3.Size = New-Object System.Drawing.Size(520, 45)
 $btn3.BackColor = [System.Drawing.Color]::FromArgb(118, 185, 0)
@@ -87,8 +87,8 @@ $btn3.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.Fon
 $btn3.FlatStyle = "Flat"
 $btn3.Add_Click({
     $outputBox.Clear()
-    $folder = Select-GameFolder "Selecteaza folderul jocului UE5 (ex: Dune - Awakening sau ARK)"
-    if (-not $folder) { Log-Msg "Anulat."; return }
+    $folder = Select-GameFolder "Select your UE5 Game Folder (e.g. Dune - Awakening or ARK)"
+    if (-not $folder) { Log-Msg "Cancelled."; return }
     
     $tweak = @"
 
@@ -106,27 +106,27 @@ r.Streaming.MaxTempMemoryAllowed=1024
         foreach ($i in $inis) {
             if (-not (Test-Path "$($i.FullName).bak")) { Copy-Item $i.FullName "$($i.FullName).bak" -Force }
             Add-Content $i.FullName $tweak
-            Log-Msg "[OK] Aplicat in folder joc: $($i.FullName)"
+            Log-Msg "[OK] Applied to game folder: $($i.FullName)"
         }
     } else {
         $cfg = Join-Path $folder "Saved\Config\Windows"
         New-Item -ItemType Directory -Path $cfg -Force | Out-Null
         $newIni = Join-Path $cfg "Engine.ini"
         Set-Content $newIni $tweak
-        Log-Msg "[OK] Creat in folder joc: $newIni"
+        Log-Msg "[OK] Created profile in game folder: $newIni"
     }
 
     $appDataInis = Get-ChildItem -Path $env:LOCALAPPDATA -Filter "Engine.ini" -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match "Dune|Ark|ShooterGame|Unreal" }
     foreach ($ai in $appDataInis) {
         if (-not (Test-Path "$($ai.FullName).bak")) { Copy-Item $ai.FullName "$($ai.FullName).bak" -Force }
         Add-Content $ai.FullName $tweak
-        Log-Msg "[OK] Aplicat automat si in AppData: $($ai.FullName)"
+        Log-Msg "[OK] Auto-applied to AppData: $($ai.FullName)"
     }
 })
 $form.Controls.Add($btn3)
 
 $btn4 = New-Object System.Windows.Forms.Button
-$btn4.Text = "4. Upgrade DirectStorage la Ultima Versiune (Selecteaza Joc)"
+$btn4.Text = "4. Upgrade DirectStorage to Latest Version (Select Game)"
 $btn4.Location = New-Object System.Drawing.Point(20, 165)
 $btn4.Size = New-Object System.Drawing.Size(520, 45)
 $btn4.BackColor = [System.Drawing.Color]::FromArgb(0, 120, 215)
@@ -135,7 +135,7 @@ $btn4.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.Fon
 $btn4.FlatStyle = "Flat"
 $btn4.Add_Click({
     $outputBox.Clear()
-    Log-Msg "Caut cea mai noua versiune dstorage.dll disponibila pe PC..."
+    Log-Msg "Searching for the newest dstorage.dll available on your PC..."
     $bestDll = $null
     $bestVer = [Version]"0.0.0.0"
     Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Used -gt 0 } | ForEach-Object {
@@ -146,14 +146,14 @@ $btn4.Add_Click({
             } catch {}
         }
     }
-    if (-not $bestDll) { Log-Msg "[EROARE] Nu s-a gasit niciun dstorage.dll sursa."; return }
+    if (-not $bestDll) { Log-Msg "[ERROR] No source dstorage.dll found on disk."; return }
     $src = $bestDll.DirectoryName
-    Log-Msg "[SURSA GASITA] v$bestVer in: $src"
+    Log-Msg "[SOURCE FOUND] v$bestVer in: $src"
     
-    $target = Select-GameFolder "Selecteaza folderul jocului de actualizat"
-    if (-not $target) { Log-Msg "Anulat."; return }
+    $target = Select-GameFolder "Select the target game folder to upgrade"
+    if (-not $target) { Log-Msg "Cancelled."; return }
     $found = Get-ChildItem -Path $target -Filter "dstorage.dll" -Recurse -ErrorAction SilentlyContinue
-    if ($found.Count -eq 0) { Log-Msg "[INFO] Jocul selectat nu suporta DirectStorage nativ."; return }
+    if ($found.Count -eq 0) { Log-Msg "[INFO] Selected game does not support native DirectStorage."; return }
     foreach ($f in $found) {
         $dir = $f.DirectoryName
         if (-not (Test-Path "$($f.FullName).bak")) { Copy-Item $f.FullName "$($f.FullName).bak" -Force }
@@ -163,13 +163,13 @@ $btn4.Add_Click({
             if ((Test-Path $tCore) -and (-not (Test-Path "$tCore.bak"))) { Copy-Item $tCore "$tCore.bak" -Force }
             Copy-Item (Join-Path $src "dstoragecore.dll") $dir -Force
         }
-        Log-Msg "[UPGRADAT la v$bestVer] $dir"
+        Log-Msg "[UPGRADED to v$bestVer] $dir"
     }
 })
 $form.Controls.Add($btn4)
 
 $btn5 = New-Object System.Windows.Forms.Button
-$btn5.Text = "5. Restore / Restabileste Fisierele Originale (.bak)"
+$btn5.Text = "5. Restore Original Files (.bak)"
 $btn5.Location = New-Object System.Drawing.Point(20, 220)
 $btn5.Size = New-Object System.Drawing.Size(520, 45)
 $btn5.BackColor = [System.Drawing.Color]::FromArgb(180, 50, 50)
@@ -178,14 +178,14 @@ $btn5.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.Fon
 $btn5.FlatStyle = "Flat"
 $btn5.Add_Click({
     $outputBox.Clear()
-    $target = Select-GameFolder "Selecteaza folderul jocului pentru restaurare backup (.bak)"
-    if (-not $target) { Log-Msg "Anulat."; return }
+    $target = Select-GameFolder "Select game folder to restore .bak backups"
+    if (-not $target) { Log-Msg "Cancelled."; return }
     $baks = Get-ChildItem -Path $target -Filter "*.bak" -Recurse -ErrorAction SilentlyContinue
-    if ($baks.Count -eq 0) { Log-Msg "[INFO] Nu am gasit fisiere .bak in acest folder."; return }
+    if ($baks.Count -eq 0) { Log-Msg "[INFO] No .bak backup files found in this folder."; return }
     foreach ($b in $baks) {
         $orig = $b.FullName -replace '\.bak$',''
         Move-Item -Path $b.FullName -Destination $orig -Force
-        Log-Msg "[RESTAURAT] $orig"
+        Log-Msg "[RESTORED] $orig"
     }
 })
 $form.Controls.Add($btn5)
